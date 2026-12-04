@@ -6,11 +6,11 @@ public class NotesApp {
 
     // Method to write notes (append mode)
     public static void writeNote(String note) {
-        try (FileWriter writer = new FileWriter(FILE_NAME, true)) { // true = append mode
+        try (FileWriter writer = new FileWriter(FILE_NAME, true)) {
             writer.write(note + System.lineSeparator());
-            System.out.println("✅ Note saved successfully!");
+            System.out.println("Note saved successfully!");
         } catch (IOException e) {
-            System.out.println("❌ Error writing to file: " + e.getMessage());
+            System.out.println("Error writing to file: " + e.getMessage());
         }
     }
 
@@ -18,14 +18,27 @@ public class NotesApp {
     public static void readNotes() {
         try (BufferedReader reader = new BufferedReader(new FileReader(FILE_NAME))) {
             String line;
-            System.out.println("\n📒 Your Notes:");
+            System.out.println("\nYour Notes:");
             while ((line = reader.readLine()) != null) {
                 System.out.println("- " + line);
             }
         } catch (FileNotFoundException e) {
-            System.out.println("⚠ No notes found yet. Please add a note first.");
+            System.out.println("No notes found yet. Please add a note first.");
         } catch (IOException e) {
-            System.out.println("❌ Error reading from file: " + e.getMessage());
+            System.out.println("Error reading from file: " + e.getMessage());
+        }
+    }
+
+    private static int readMenuChoice(Scanner scanner) {
+        if (!scanner.hasNextLine()) {
+            return 3;
+        }
+
+        String input = scanner.nextLine().trim();
+        try {
+            return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 
@@ -40,23 +53,25 @@ public class NotesApp {
             System.out.println("3. Exit");
             System.out.print("Enter your choice: ");
 
-            choice = scanner.nextInt();
-            scanner.nextLine(); // consume newline
+            choice = readMenuChoice(scanner);
 
             switch (choice) {
                 case 1:
                     System.out.print("Enter your note: ");
-                    String note = scanner.nextLine();
-                    writeNote(note);
+                    if (scanner.hasNextLine()) {
+                        writeNote(scanner.nextLine());
+                    } else {
+                        choice = 3;
+                    }
                     break;
                 case 2:
                     readNotes();
                     break;
                 case 3:
-                    System.out.println("👋 Exiting Notes App. Goodbye!");
+                    System.out.println("Exiting Notes App. Goodbye!");
                     break;
                 default:
-                    System.out.println("❌ Invalid choice. Try again.");
+                    System.out.println("Invalid choice. Enter 1, 2, or 3.");
             }
         } while (choice != 3);
 
